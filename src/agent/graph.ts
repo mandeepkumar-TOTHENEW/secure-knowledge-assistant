@@ -6,12 +6,12 @@ import {
   buildRefusalResponse,
   formatContext,
   hitsForAnswer,
-  hitsToCitations,
   searchKnowledgeForTeam,
   type Citation,
 } from "../services/knowledge.js";
 import type { SearchHit } from "../retrieval/types.js";
 import { auditLog } from "../logging/audit.js";
+import { citationsUsedInAnswer } from "../services/citationsFromAnswer.js";
 
 export type AskResult = {
   answer: string;
@@ -48,7 +48,7 @@ function answerSystemPrompt(): string {
   return [
     "You answer using ONLY the numbered context blocks below.",
     "Rules:",
-    `- Cite the document title and section that support your answer.`,
+    `- Cite the document title and full section heading (e.g. "3. Employment Basics > 3.5 Probation") for every source you rely on; omit sources you do not use.`,
     `- Prefer blocks labeled "policy" (numbered policy sections) over "reference-summary" (FAQ, glossary, appendix). Never cite or mention reference-summary sections; use policy sections only.`,
     `- If the question names a specific role, case, or employee type, state only the rule that applies to that case; do not restate the general rule for other employees unless the question asks for a comparison.`,
     `- If blocks disagree (numbers, dates, or policy wording), prefer the block with status "current"; if several are current, prefer the newer date/version and the section that directly answers the question. Do not blend conflicting facts across blocks.`,
@@ -103,7 +103,6 @@ async function answerNode(
   }
 
   const answerHits = hitsForAnswer(state.hits);
-  const citations = hitsToCitations(answerHits);
   const context = formatContext(answerHits);
   const llm = model();
 
@@ -118,7 +117,7 @@ async function answerNode(
     });
     return {
       answer: excerpt,
-      citations,
+      citations: citationsUsedInAnswer(excerpt, answerHits),
       refused: false,
     };
   }
@@ -137,6 +136,8 @@ async function answerNode(
   const refused =
     answer.trim() === appConfig.refusalMessage ||
     answer.toLowerCase().includes("i don't know");
+
+  const citations = refused ? [] : citationsUsedInAnswer(answer, answerHits);
 
   auditLog({
     team: state.team,
