@@ -1,0 +1,43 @@
+{
+  "name": "secure-knowledge-assistant",
+  "version": "1.0.0",
+  "description": "Team-scoped knowledge assistant with MCP and POST /ask",
+  "main": "build/src/index.js",
+  "scripts": {
+    "build": "rimraf ./build && tsc",
+    "start": "node build/src/index.js",
+    "dev": "tsx watch src/index.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "mcp": "tsx src/mcp-stdio.ts",
+    "test": "jest",
+    "test:ci": "jest --ci",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@langchain/anthropic": "^0.3.33",
+    "@langchain/core": "^0.3.72",
+    "@langchain/langgraph": "^0.4.9",
+    "@modelcontextprotocol/node": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "@xenova/transformers": "^2.17.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "gray-matter": "^4.0.3",
+    "helmet": "^8.0.0",
+    "pino": "^9.6.0",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/swagger-ui-express": "^4.1.8",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.13.0",
+    "jest": "^29.7.0",
+    "rimraf": "^6.0.1",
+    "ts-jest": "^29.2.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

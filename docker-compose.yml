@@ -1,0 +1,10 @@
+services:
+  knowledge-api:
+    build: .
+    ports:
+      - "4012:4012"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./docs:/app/docs:ro
