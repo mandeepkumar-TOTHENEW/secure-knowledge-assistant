@@ -35,7 +35,6 @@ export const appConfig = {
     | "local"
     | "hash",
   logLevel: process.env.LOG_LEVEL ?? "info",
-  knowledgeApiKey: process.env.KNOWLEDGE_API_KEY?.trim() ?? "",
   refusalMessage: "I don't know based on the available knowledge base.",
 };
 

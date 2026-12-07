@@ -22,15 +22,14 @@ curl -s http://localhost:4012/ask \
 
 ## Environment
 
-| Variable              | Purpose                                             |
-| --------------------- | --------------------------------------------------- |
-| `ANTHROPIC_API_KEY`   | LLM answers and optional query rewrite              |
-| `ANTHROPIC_MODEL`     | Claude model id                                     |
-| `API_KEY_HR`          | Bearer token → `hr` team                            |
-| `API_KEY_FINANCE`     | Bearer token → `finance` team                       |
-| `API_KEY_ENGINEERING` | Bearer token → `engineering` team                   |
-| `KNOWLEDGE_API_KEY`   | MCP stdio: must equal one of the `API_KEY_*` values |
-| `EMBEDDING_PROVIDER`  | `local` (default) or `hash` (tests)                 |
+| Variable              | Purpose                                |
+| --------------------- | -------------------------------------- |
+| `ANTHROPIC_API_KEY`   | LLM answers and optional query rewrite |
+| `ANTHROPIC_MODEL`     | Claude model id                        |
+| `API_KEY_HR`          | Bearer token → `hr` team               |
+| `API_KEY_FINANCE`     | Bearer token → `finance` team          |
+| `API_KEY_ENGINEERING` | Bearer token → `engineering` team      |
+| `EMBEDDING_PROVIDER`  | `local` (default) or `hash` (tests)    |
 
 ## API
 
@@ -38,21 +37,32 @@ curl -s http://localhost:4012/ask \
 - `GET /api-docs.json` — OpenAPI 3 spec
 - `GET /health` — liveness
 - `POST /ask` — body `{ "question": "..." }`, header `Authorization: Bearer <API_KEY_*>`
-- `POST /mcp` — Streamable HTTP MCP (same Bearer auth)
+- `POST /mcp` — Streamable HTTP MCP (**Authorization header only**; same keys as `/ask`)
 
 In Swagger UI, use **Authorize** and paste the raw API key value (no `Bearer ` prefix); the UI sends it as a Bearer token.
 
-## MCP tools (team from key, never from tool arguments)
+## MCP (HTTP only)
 
-1. `search_knowledge`
-2. `get_document_section`
-3. `list_sources`
+Team scope comes from the client’s Bearer token on each request (never from a separate server MCP env var).
 
-Stdio MCP for Claude Desktop:
+**Tools:** `search_knowledge`, `get_document_section`, `list_sources`
 
-```bash
-npm run mcp
+**Example MCP client config** (URL + header):
+
+```json
+{
+  "mcpServers": {
+    "secure-knowledge": {
+      "url": "http://localhost:4012/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY_ENGINEERING"
+      }
+    }
+  }
+}
 ```
+
+Use `API_KEY_HR`, `API_KEY_FINANCE`, or `API_KEY_ENGINEERING` depending on which corpus the user should see.
 
 ## Architecture
 

@@ -4,7 +4,7 @@ export const openApiDocument = {
     title: "Secure Knowledge Assistant API",
     version: "1.0.0",
     description:
-      "Team-scoped policy Q&A. The caller's team is resolved from the Bearer API key (API_KEY_HR, API_KEY_FINANCE, or API_KEY_ENGINEERING). MCP tools use the same authorization on POST /mcp.",
+      "Team-scoped policy Q&A. The client's Bearer token (API_KEY_HR, API_KEY_FINANCE, or API_KEY_ENGINEERING) is sent on each POST /ask and POST /mcp request; the server does not pick an MCP identity from environment variables.",
   },
   servers: [{ url: "/", description: "Current host" }],
   components: {
@@ -13,7 +13,7 @@ export const openApiDocument = {
         type: "http",
         scheme: "bearer",
         description:
-          "Value must match API_KEY_HR, API_KEY_FINANCE, or API_KEY_ENGINEERING from server .env",
+          "Client-provided team API key (must match API_KEY_HR, API_KEY_FINANCE, or API_KEY_ENGINEERING configured on the server)",
       },
     },
     schemas: {
@@ -149,7 +149,7 @@ export const openApiDocument = {
         tags: ["MCP"],
         summary: "MCP Streamable HTTP",
         description:
-          "Model Context Protocol endpoint. Tools: search_knowledge, get_document_section, list_sources.",
+          "Model Context Protocol (streamable HTTP). Send Authorization: Bearer on every MCP request. Tools: search_knowledge, get_document_section, list_sources.",
         security: [{ bearerApiKey: [] }],
         requestBody: {
           description: "MCP JSON-RPC payload",

@@ -31,6 +31,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/ask", authMiddleware, askRouter);
+app.get("/mcp", authMiddleware, handleMcpRequest);
 app.post("/mcp", authMiddleware, handleMcpRequest);
 
 app.use(
