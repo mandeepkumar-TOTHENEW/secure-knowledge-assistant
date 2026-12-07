@@ -31,6 +31,8 @@ curl -s http://localhost:4012/ask \
 | `API_KEY_ENGINEERING` | Bearer token → `engineering` team      |
 | `EMBEDDING_PROVIDER`  | `local` (default) or `hash` (tests)    |
 
+**Docker Compose (`env_file: .env`):** Compose treats `$` in values as variable substitution. If an API key contains `$`, write `$$` for each literal dollar in `.env`, or use keys without `$`. After changing `.env`, run `docker compose up -d --force-recreate` (rebuild is not required). Host `curl` with `$API_KEY_*` uses your **shell** exports — `set -a && source .env && set +a` or paste the key in single quotes.
+
 ## API
 
 - `GET /api-docs` — Swagger UI
@@ -107,7 +109,7 @@ flowchart TB
 docker compose up --build
 ```
 
-Runs ingest on startup, then serves on port `4012`.
+Runs ingest on startup, then serves on port `4012`. Environment comes from `.env` at container create time; see the Compose `$` note under [Environment](#environment).
 
 ## Tests
 
